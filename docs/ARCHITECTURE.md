@@ -192,6 +192,7 @@ The app side is `SettingsCoordinator` in `Sources/ShowAndTell/Settings.swift`: i
 - sounds → `SessionSounds.play` in `SessionController.startSession`/`stopSession`;
 - menu bar icon → `viewModel.menuBarIconStyle`;
 - record video / display / show cursor → `SessionController.startSession` (`ScreenRecorder.showsCursor`);
+- copy quick shots → `SessionController.finishQuickShot` (`ClaudeChatExport.write` + `ToastController`, no review panel);
 - video retention → `SessionController.deleteVideos(where:)` at launch / on change (7 days) and after a good run (after send);
 - microphone → `VoicePipeline.preferredInputUID` (Core Audio UID = `AVCaptureDevice.uniqueID`; falls back to the default);
 - model delete / re-download → `ParakeetModel.unload()` + removing `ParakeetModel.modelFolder`;

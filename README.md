@@ -216,8 +216,8 @@ added to the **Claude desktop app** from Settings → Claude → *Connect to Cla
 ## Settings
 
 General (launch at login, recording pill, sounds, menu-bar icon style), Pointer (trail **thickness** and **colour**,
-applied to the live trail and the screenshots alike), Recording (video on/off, display, retention, cursor), Voice
-(microphone, Parakeet model), Claude (sign-in, project, permission mode, MCP for Claude Code and the Claude app), and
+applied to the live trail and the screenshots alike), Recording (video on/off, display, retention, cursor,
+quick shots straight to the clipboard instead of the review window), Voice (microphone, Parakeet model), Claude (sign-in, project, permission mode, MCP for Claude Code and the Claude app), and
 Storage.
 
 ## Privacy

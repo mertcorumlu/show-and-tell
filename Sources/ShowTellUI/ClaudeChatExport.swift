@@ -46,8 +46,9 @@ public enum ClaudeChatExport {
     }
 
     /// Writes the payload to `pasteboard`: the text first, then one item per image (public.jpeg, plus a file URL to a
-    /// temporary copy so apps that take pasted files get them too).
-    public static func write(_ payload: Payload, sessionId: String, to pasteboard: NSPasteboard = .general) {
+    /// temporary copy so apps that take pasted files get them too). False when the pasteboard refused it.
+    @discardableResult
+    public static func write(_ payload: Payload, sessionId: String, to pasteboard: NSPasteboard = .general) -> Bool {
         var items: [NSPasteboardItem] = []
         let text = NSPasteboardItem()
         text.setString(payload.text, forType: .string)
@@ -65,7 +66,7 @@ public enum ClaudeChatExport {
             items.append(item)
         }
         pasteboard.clearContents()
-        pasteboard.writeObjects(items)
+        return pasteboard.writeObjects(items)
     }
 
     /// Opens the Claude app if installed, else a new chat on claude.ai.
@@ -88,6 +89,16 @@ public enum ClaudeChatExport {
         write(payload, sessionId: session.id)
         openClaude()
         return copiedMessage
+    }
+
+    /// The note after a quick shot went straight to the clipboard, naming anything that couldn't be included.
+    public static func copiedNote(hasImage: Bool, hasWords: Bool) -> String {
+        switch (hasImage, hasWords) {
+        case (true, true): return "Copied to clipboard"
+        case (false, true): return "Copied to clipboard without the screenshot"
+        case (true, false): return "Copied to clipboard without your words (speech model not ready)"
+        case (false, false): return "Copied to clipboard without the screenshot or your words"
+        }
     }
 
     /// Puts the session folder's path on the pasteboard. Returns the message to show.

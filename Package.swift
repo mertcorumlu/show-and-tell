@@ -30,6 +30,7 @@ let package = Package(
         .testTarget(name: "PointerCoreTests", dependencies: ["PointerCore"]),
         .testTarget(name: "ShowTellCoreTests", dependencies: ["ShowTellCore", "PointerCore"]),
         .testTarget(name: "ShowTellClaudeTests", dependencies: ["ShowTellClaude", "ShowTellCore"]),
+        .testTarget(name: "ShowTellUITests", dependencies: ["ShowTellUI", "ShowTellCore"]),
         .testTarget(name: "ShowTellVoiceTests", dependencies: ["ShowTellVoice", "ShowTellCore"]),
     ],
     swiftLanguageModes: [.v5]

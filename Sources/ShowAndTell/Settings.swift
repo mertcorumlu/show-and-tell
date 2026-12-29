@@ -36,6 +36,8 @@ struct AppSettings: Codable, Equatable {
     var trail: TrailAppearance = .default
 
     // Settings window › Recording
+    /// Quick shots go straight to the clipboard instead of opening the review panel.
+    var copyQuickShots: Bool = false
     /// Sessions record the screen (off: moments still get screenshots).
     var recordVideo: Bool = true
     var recordingDisplay: RecordingDisplay = .underPointer
@@ -69,6 +71,7 @@ struct AppSettings: Codable, Equatable {
         playSounds = value(.playSounds, true)
         menuBarIconStyle = value(.menuBarIconStyle, MenuBarIconStyle.animated)
         trail = value(.trail, TrailAppearance.default)
+        copyQuickShots = value(.copyQuickShots, false)
         recordVideo = value(.recordVideo, true)
         recordingDisplay = value(.recordingDisplay, RecordingDisplay.underPointer)
         videoRetention = value(.videoRetention, VideoRetention.keep)
@@ -194,6 +197,7 @@ final class SettingsCoordinator {
         model.playSounds = s.playSounds
         model.menuBarIconStyle = s.menuBarIconStyle
         model.trailAppearance = s.trail
+        model.copyQuickShots = s.copyQuickShots
         model.recordVideo = s.recordVideo
         model.recordingDisplay = s.recordingDisplay
         model.videoRetention = s.videoRetention
@@ -224,6 +228,7 @@ final class SettingsCoordinator {
             .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
             .sink { value in SettingsStore.shared.update { $0.trail = value } }
             .store(in: &cancellables)
+        bind(model.$copyQuickShots) { $0.copyQuickShots = $1 }
         bind(model.$recordVideo) { $0.recordVideo = $1 }
         bind(model.$recordingDisplay) { $0.recordingDisplay = $1 }
         bind(model.$videoRetention) { $0.videoRetention = $1 }

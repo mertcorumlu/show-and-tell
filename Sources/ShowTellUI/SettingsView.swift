@@ -317,6 +317,13 @@ private struct RecordingPane: View {
             .motion(.smooth, value: viewModel.permissions.screenRecording)
 
             Section {
+                Toggle(isOn: $settings.copyQuickShots) {
+                    Text("Copy quick shots to the clipboard")
+                    Text("Copies the screenshot and your words when you let go, without opening the review window.")
+                }
+            }
+
+            Section {
                 Picker("Session videos", selection: $settings.videoRetention) {
                     ForEach(VideoRetention.allCases) { Text($0.title).tag($0) }
                 }

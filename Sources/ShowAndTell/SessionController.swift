@@ -16,6 +16,7 @@ final class SessionController {
     private let gestures: GestureInput
     private let screenshotter = Screenshotter(excluding: [getpid()])
     private let ownPid = getpid()
+    private let toast = ToastController()
 
     /// What is being captured right now.
     private enum Activity {
@@ -186,10 +187,14 @@ final class SessionController {
         if viewModel.mode == .quickShot { viewModel.mode = restored(shot.previousMode) }
     }
 
-    /// The mode to go back to after a quick shot: `.sending` only while Claude still runs.
+    /// The mode to go back to after a quick shot: `.sending` only while Claude still runs, `.reviewing` only while the
+    /// panel is still open, and never `.quickShot` (a hold begun while the one before was being finished).
     private func restored(_ previous: ShowTellViewModel.Mode) -> ShowTellViewModel.Mode {
-        guard previous == .sending, !claude.isRunning else { return previous }
-        return reviewPanel.isVisible ? .reviewing : .idle
+        switch previous {
+        case .sending where claude.isRunning: return .sending
+        case .sending, .reviewing, .quickShot: return reviewPanel.isVisible ? .reviewing : .idle
+        default: return previous
+        }
     }
 
     /// Turns off a quick shot's mic that is still on after its let-go.
@@ -250,6 +255,7 @@ final class SessionController {
                 }
             }
             // Keep listening a moment after the let-go: people finish their sentence.
+            var hasWords = true
             if let voice = shot.voice {
                 try? await Task.sleep(nanoseconds: 800_000_000)
                 if self.lingeringVoice === voice { self.lingeringVoice = nil }
@@ -258,6 +264,7 @@ final class SessionController {
                     await self.stopVoiceAndWait(voice)
                 } else {
                     self.stopVoiceInBackground(voice) // Phrases arrive once the model is ready.
+                    hasWords = false
                 }
             }
             // One hold that went from one thing to another becomes several moments.
@@ -267,10 +274,30 @@ final class SessionController {
                 s = split
                 s.phrases = Aligner.assign(phrases: s.phrases, moments: s.moments)
             }
+            if SettingsStore.shared.value.copyQuickShots, await self.copyToClipboard(id: id, hasWords: hasWords) {
+                if case .idle = self.activity, self.viewModel.mode == .quickShot {
+                    self.viewModel.mode = self.restored(shot.previousMode)
+                }
+                self.refreshRecents()
+                return
+            }
             // Started something else meanwhile (a session or another hold): the quick shot stays on disk.
             guard case .idle = self.activity else { self.refreshRecents(); return }
             self.openReview(id: id)
         }
+    }
+
+    /// Settings › Recording › "Copy quick shots to the clipboard". False when nothing was copied (the review opens
+    /// instead, so the shot isn't lost from sight).
+    private func copyToClipboard(id: String, hasWords: Bool) async -> Bool {
+        guard let session = currentCopy(of: id) else { return false }
+        let payload = await ClaudeChatExport.payload(session: session, folder: store.folder(for: id))
+        guard ClaudeChatExport.write(payload, sessionId: id) else {
+            Log.error("couldn't copy quick shot \(id) to the clipboard")
+            return false
+        }
+        toast.show(ClaudeChatExport.copiedNote(hasImage: !payload.images.isEmpty, hasWords: hasWords))
+        return true
     }
 
     // MARK: - Sessions

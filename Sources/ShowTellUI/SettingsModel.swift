@@ -137,6 +137,8 @@ public final class SettingsModel: ObservableObject {
     @Published public var trailAppearance: TrailAppearance = .default
 
     // Recording
+    /// Quick shots go straight to the clipboard instead of opening the review panel.
+    @Published public var copyQuickShots: Bool = false
     @Published public var recordVideo: Bool = true
     @Published public var recordingDisplay: RecordingDisplay = .underPointer
     @Published public var videoRetention: VideoRetention = .keep
