@@ -150,16 +150,19 @@ Requirements: macOS 15 or later on Apple Silicon, Xcode 26 (Swift 6.2+), and
 ```sh
 git clone https://github.com/BharatVedulaTKSG/show-and-tell.git
 cd show-and-tell
-scripts/build-app.sh
-ditto "dist/Show & Tell.app" "/Applications/Show & Tell.app"
-open "/Applications/Show & Tell.app"
+make install-app
 ```
 
+This builds the app, quits a running copy, installs it in `/Applications` and opens it. It signs with your first "Apple
+Development" certificate, or ad hoc without one. Other targets: `make app` (only build `dist/Show & Tell.app`),
+`make run-app`, `make test`, `make reset-permissions`, `make clean`.
+
 `build-app.sh` builds both executables in release mode, compiles the app icon from `Design/ShowAndTell.icon` with
-`actool`, and signs the bundle ad hoc. To keep macOS permission grants across rebuilds, sign with your own identity:
+`actool`, and signs the bundle (ad hoc when run directly). To pick the
+identity yourself:
 
 ```sh
-CODESIGN_IDENTITY="Apple Development: Your Name (TEAMID)" scripts/build-app.sh
+make install-app CODESIGN_IDENTITY="Apple Development: Your Name (TEAMID)"
 ```
 
 For development, `swift build` and `swift test` work as usual.
